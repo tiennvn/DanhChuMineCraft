@@ -89,6 +89,8 @@ footer.disclaimer a{color:var(--gold)}
   white-space:pre-wrap; word-break:break-all; background:#111; color:#fff; border:4px solid #000;
 }
 .c-ok{color:#5cff6a} .c-bad{color:#ff6b6b; text-decoration:underline} .c-todo{color:#777}
+.c-miss{color:#ffb347; background:#5a3a00; text-decoration:underline; animation:blink 1s step-end infinite}
+@keyframes blink{50%{background:transparent}}
 .feedback{min-height:30px; font-weight:700; font-size:18px}
 .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
 .btns{display:flex; gap:12px; flex-wrap:wrap}
@@ -404,13 +406,32 @@ const LETTERS = {
 };
 const TONE_RE = /[̣̀́̃̉]/g;
 
+// Ký tự đặc biệt (dấu câu) — giống nhau ở cả Telex và VNI
+const SYMBOLS = {
+  '.': { name: 'dấu chấm',      how: 'bấm phím .',           keys: ['.'] },
+  ',': { name: 'dấu phẩy',      how: 'bấm phím ,',           keys: [','] },
+  '!': { name: 'dấu chấm than', how: 'giữ Shift + bấm số 1', keys: ['Shift', '1'] },
+  '?': { name: 'dấu chấm hỏi',  how: 'giữ Shift + bấm /',    keys: ['Shift', '/'] },
+  ':': { name: 'dấu hai chấm',  how: 'giữ Shift + bấm ;',    keys: ['Shift', ';'] },
+  '-': { name: 'dấu gạch ngang', how: 'bấm phím - (cạnh số 0)', keys: ['-'] },
+  '"': { name: 'dấu ngoặc kép', how: "giữ Shift + bấm '",    keys: ['Shift', "'"] },
+  '(': { name: 'mở ngoặc',      how: 'giữ Shift + bấm số 9', keys: ['Shift', '9'] },
+  ')': { name: 'đóng ngoặc',    how: 'giữ Shift + bấm số 0', keys: ['Shift', '0'] }
+};
+
 // Trả về danh sách phím cần gõ: {t: chữ, k: true nếu là phím "đặc biệt" để tạo dấu, note: giải thích}
 function keysFor(text, mode){
   const m = mode === 'vni' ? 1 : 0;
   const out = [];
   for (const part of text.normalize('NFC').split(/(\p{L}+)/u)){
     if (!part) continue;
-    if (!/\p{L}/u.test(part)){ out.push({ t: part }); continue; }
+    if (!/\p{L}/u.test(part)){
+      for (const ch of part){
+        const sy = SYMBOLS[ch];
+        out.push(sy ? { t: ch, k: true, note: `${ch} (${sy.name}) → ${sy.how}` } : { t: ch });
+      }
+      continue;
+    }
     let tone = null;
     const base = part.normalize('NFD').replace(TONE_RE, c => { tone = c; return ''; }).normalize('NFC');
     for (const ch of base){
@@ -436,7 +457,7 @@ function renderHint(){
   $('hintKeys').innerHTML = keys.map(k => k.k ? `<span class="k">${esc(k.t)}</span>` : esc(k.t)).join('');
   const notes = [...new Set(keys.filter(k => k.note).map(k => k.note))];
   $('hintLegend').innerHTML = notes.length
-    ? 'Phím vàng là phím tạo dấu: ' + notes.map(n => `<b>${esc(n)}</b>`).join(' · ')
+    ? 'Phím vàng là phím tạo dấu / ký tự đặc biệt: ' + notes.map(n => `<b>${esc(n)}</b>`).join(' · ')
     : 'Chữ này không có dấu, gõ bình thường nhé!';
 }
 function guideHTML(){
@@ -446,6 +467,8 @@ function guideHTML(){
     .map(t => `<tr><td>Dấu ${t.name}</td><td>${t.sample}</td><td><kbd>${t.keys[m]}</kbd></td></tr>`).join('');
   const letterRows = Object.entries(LETTERS)
     .map(([ch, seq]) => `<tr><td>${ch}</td><td><kbd>${seq[m]}</kbd></td></tr>`).join('');
+  const symbolRows = Object.entries(SYMBOLS)
+    .map(([ch, s]) => `<tr><td><b style="font-size:22px">${esc(ch)}</b></td><td>${s.name}</td><td>${s.keys.map(k => `<kbd>${esc(k)}</kbd>`).join(' + ')}</td></tr>`).join('');
   const ex = m
     ? `<b>Ví dụ:</b> kim cương → gõ <kbd>kim cu7o7ng</kbd> · Đá cuội → gõ <kbd>D9a1 cuo6i5</kbd>`
     : `<b>Ví dụ:</b> kim cương → gõ <kbd>kim cuwowng</kbd> · Đá cuội → gõ <kbd>Ddas cuooij</kbd>`;
@@ -456,6 +479,8 @@ function guideHTML(){
       <table><tr><th>Chữ</th><th>Phím</th></tr>${letterRows}</table>
     </div>
     <p class="ex">${ex}</p>
+    <p class="ex"><b>Ký tự đặc biệt</b> (gõ giống nhau ở Telex và VNI). Phím <kbd>Shift</kbd> là phím có mũi tên ⇧ ở hai bên bàn phím:</p>
+    <table><tr><th>Ký tự</th><th>Tên</th><th>Cách gõ</th></tr>${symbolRows}</table>
     <p class="ex">Gõ nhầm dấu? Gõ <kbd>${m ? '0' : 'z'}</kbd> để xóa dấu, hoặc bấm Backspace.</p>`;
 }
 function renderGuides(){
@@ -491,6 +516,49 @@ let okFirst = 0, okLater = 0, wrongTotal = 0;
 let results = [], wrongTries = [], locked = false;
 let startTime = 0, timerId = null, pendingId = null;
 
+/* ---------- Lưu bài đang làm (F5 / tắt nhầm trình duyệt vẫn làm tiếp được) ----------
+   Bài được lưu cho đến khi bấm "Thoát", "Làm bộ mới" hoặc bắt đầu bài khác. */
+const SESSION_KEY = 'mc-typing-session-v1';
+function saveSession(advanced){
+  if (!words.length) return;
+  // advanced = chữ hiện tại đã xong, đang chờ chuyển chữ: lưu như thể đã sang chữ tiếp
+  const s = {
+    words, results, okFirst, okLater, wrongTotal,
+    idx: advanced ? idx + 1 : idx,
+    attempts: advanced ? 0 : attempts,
+    wrongTries: advanced ? [] : wrongTries,
+    typed: advanced ? '' : $('typed').value,
+    elapsed: Date.now() - startTime,
+    settings: { ...settings }
+  };
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+}
+function clearSession(){
+  try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+function resumeSession(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) {}
+  if (!s || !Array.isArray(s.words) || !s.words.length || !Array.isArray(s.results)) return false;
+
+  Object.assign(settings, s.settings || {});
+  renderGuides();
+  words = s.words; idx = s.idx || 0; results = s.results;
+  okFirst = s.okFirst || 0; okLater = s.okLater || 0; wrongTotal = s.wrongTotal || 0;
+  startTime = Date.now() - (s.elapsed || 0);
+
+  if (idx >= words.length){ finish(); return true; }
+
+  enterGame();
+  attempts = s.attempts || 0;
+  wrongTries = s.wrongTries || [];
+  $('typed').value = s.typed || '';
+  updateCharView();
+  if (attempts >= 2) setHintVisible(true);
+  setFeedback(`💾 Đã mở lại bài đang làm dở (chữ ${idx + 1} / ${words.length}).`, 'ok');
+  return true;
+}
+
 /* ---------- Màn hình cài đặt ---------- */
 function refreshSetup(){
   const p = currentPool();
@@ -501,8 +569,14 @@ function refreshSetup(){
 function showSetup(){
   clearInterval(timerId); clearTimeout(pendingId);
   if ('speechSynthesis' in window) speechSynthesis.cancel();
+  clearSession();
+  words = [];
   $('game').hidden = true; $('result').hidden = true; $('setup').hidden = false;
   refreshSetup();
+}
+function quitGame(){
+  if (!confirm('Thoát bây giờ thì bài đang làm sẽ bị xóa. Bạn chắc chắn muốn thoát?')) return;
+  showSetup();
 }
 
 /* ---------- Bắt đầu lượt chơi ---------- */
@@ -522,18 +596,22 @@ function startGame(){
   }
   words = shuffle(pool).slice(0, n);
   idx = 0; okFirst = 0; okLater = 0; wrongTotal = 0; results = []; locked = false;
+  startTime = Date.now();
 
+  enterGame();
+  if (note) setFeedback(note, 'bad');
+}
+// Hiện màn chơi với trạng thái hiện tại (dùng cho bài mới và bài mở lại)
+function enterGame(){
   $('setup').hidden = true; $('result').hidden = true; $('game').hidden = false;
-  $('okCount').textContent = 0; $('wrongCount').textContent = 0;
+  $('okCount').textContent = okFirst + okLater; $('wrongCount').textContent = wrongTotal;
   $('skipBtn').hidden = !settings.allowSkip;
 
-  startTime = Date.now();
   clearInterval(timerId);
   timerId = setInterval(updateTimer, 1000);
   updateTimer();
 
   renderWord();
-  if (note) setFeedback(note, 'bad');
 }
 function updateTimer(){
   $('timer').textContent = fmt(Math.floor((Date.now() - startTime) / 1000));
@@ -556,7 +634,7 @@ function renderWord(){
   const icon = $('targetIcon'), f = iconFor(w);
   icon.hidden = !f;
   if (f){ icon.classList.remove('pixel'); icon.src = 'icons/' + f; }
-  $('catName').textContent = 'Chủ đề: ' + categoryOf[w];
+  $('catName').textContent = categoryOf[w] ? 'Chủ đề: ' + categoryOf[w] : '';
   $('progress').textContent = `Chữ ${idx + 1} / ${words.length}`;
   $('bar').style.width = (idx / words.length * 100) + '%';
 
@@ -574,10 +652,12 @@ function renderWord(){
   setFeedback('');
   updateCharView();
   input.focus();
+  saveSession();
 }
 
 /* ---------- So sánh từng ký tự ---------- */
-function updateCharView(){
+// markMissing = true sau khi bấm Kiểm tra: tô nổi bật phần còn thiếu
+function updateCharView(markMissing){
   const target = words[idx];
   const typed = norm($('typed').value);
   const view = $('charView');
@@ -591,11 +671,30 @@ function updateCharView(){
       span.className = ok ? 'c-ok' : 'c-bad';
       span.textContent = typed[i];
     } else {
-      span.className = 'c-todo';
+      span.className = markMissing ? 'c-miss' : 'c-todo';
       span.textContent = target[i];
     }
     view.appendChild(span);
   }
+}
+
+// Giải thích cụ thể chỗ sai: gõ sai ký tự, còn thiếu, hay gõ thừa
+function explainMistake(typed, target){
+  let i = 0;
+  while (i < typed.length && i < target.length && eqChar(typed[i], target[i])) i++;
+  const showCh = ch => ch === ' ' ? 'dấu cách' : `“${ch}”`;
+  if (i === typed.length){ // gõ đúng hết phần đã gõ, nhưng còn thiếu
+    const missing = target.slice(i);
+    const sy = missing.length === 1 && SYMBOLS[missing];
+    if (sy) return `❌ Gần đúng rồi! Còn thiếu ${sy.name} ${showCh(missing)} ở cuối. Cách gõ: ${sy.how}.`;
+    return `❌ Gần đúng rồi! Còn thiếu ${missing.length === 1 ? showCh(missing) : 'phần chữ “' + missing.trim() + '”'} (chữ màu cam).`;
+  }
+  if (i === target.length){ // gõ thừa
+    return `❌ Bạn gõ thừa ${showCh(typed.slice(i).trim() || ' ')} ở cuối (chữ màu đỏ). Hãy xóa đi nhé!`;
+  }
+  const exp = target[i];
+  const sy = SYMBOLS[exp];
+  return `❌ Chưa đúng ở ký tự thứ ${i + 1} (chữ màu đỏ): cần gõ ${showCh(exp)}${sy ? ' — ' + sy.how : ''}.`;
 }
 
 /* ---------- Kiểm tra đúng/sai ---------- */
@@ -622,6 +721,7 @@ function check(){
     $('okCount').textContent = okFirst + okLater;
 
     setFeedback(attempts === 1 ? '🎉 Đúng rồi! Giỏi quá!' : '👍 Đúng rồi! Bạn đã sửa được.', 'ok');
+    saveSession(true);
     pendingId = setTimeout(nextWord, 1000);
   } else {
     wrongTotal++;
@@ -631,13 +731,15 @@ function check(){
     input.classList.remove('shake');
     void input.offsetWidth; // khởi động lại hiệu ứng rung
     input.classList.add('shake');
+    updateCharView(true);
+    let msg = explainMistake(typed, target);
     // Sai từ 2 lần trở lên thì tự mở gợi ý cách gõ để bé không bị kẹt
     if (attempts >= 2 && $('hint').hidden){
       setHintVisible(true);
-      setFeedback('❌ Chưa đúng. Xem gợi ý cách gõ ở bên trái nhé!', 'bad');
-    } else {
-      setFeedback('❌ Chưa đúng, thử lại nhé! Chữ màu đỏ là chỗ gõ sai.', 'bad');
+      msg += ' Xem gợi ý cách gõ ở bên trái nhé!';
     }
+    setFeedback(msg, 'bad');
+    saveSession();
   }
 }
 
@@ -650,6 +752,7 @@ function skip(){
   $('skipBtn').disabled = true;
   results.push({ w: words[idx], status: 'skip', wrong: wrongTries });
   setFeedback('Đáp án đúng là: ' + words[idx], 'bad');
+  saveSession(true);
   pendingId = setTimeout(nextWord, 2500);
 }
 
@@ -693,6 +796,7 @@ function reviewRows(filter){
 }
 function finish(){
   clearInterval(timerId);
+  saveSession(); // giữ màn kết quả khi lỡ F5, xóa khi bấm "Làm bộ mới"
   const total = words.length;
   const pct = Math.round(okFirst / total * 100);
   const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
@@ -770,7 +874,7 @@ function init(){
   $('count').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
 
   const input = $('typed');
-  input.addEventListener('input', () => { if (!locked) updateCharView(); });
+  input.addEventListener('input', () => { if (!locked){ updateCharView(); saveSession(); } });
   input.addEventListener('keydown', e => {
     if (e.isComposing || e.keyCode === 229) return; // đang gõ dấu, chưa xong thì bỏ qua
     if (e.key === 'Enter'){
@@ -783,7 +887,9 @@ function init(){
   $('skipBtn').addEventListener('click', skip);
   $('hintBtn').addEventListener('click', () => { setHintVisible($('hint').hidden); $('typed').focus(); });
   $('speakBtn').addEventListener('click', speak);
-  $('quitBtn').addEventListener('click', showSetup);
+  $('quitBtn').addEventListener('click', quitGame);
+  // Lưu lại thời gian đã làm khi đóng hoặc tải lại trang
+  window.addEventListener('pagehide', () => { if (!$('game').hidden && !locked) saveSession(); });
   $('targetIcon').addEventListener('load', e => pixelate(e.target));
   $('targetIcon').addEventListener('error', e => { e.target.hidden = true; });
 
@@ -792,7 +898,7 @@ function init(){
     speechSynthesis.addEventListener('voiceschanged', pickVoice);
   }
 
-  showSetup();
+  if (!resumeSession()) showSetup();
 }
 init();
 </script>
