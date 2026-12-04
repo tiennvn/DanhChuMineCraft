@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luyện gõ chữ Minecraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --grass:#5d9b3a; --grass-d:#3f6e26; --grass-l:#8fd16a;
+  --stone:#7a7a7a; --stone-d:#4a4a4a; --stone-l:#a5a5a5;
+  --panel:#c6c6c6; --panel-d:#8b8b8b;
+  --gold:#fcdb3a; --ok:#1d7a2a; --bad:#b00000;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{
+  margin:0; min-height:100vh; color:#fff;
+  font-family:'Be Vietnam Pro', system-ui, sans-serif;
+  background-color:#3a2a1c;
+  background-image:
+    linear-gradient(45deg, rgba(0,0,0,.14) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0,0,0,.14) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(0,0,0,.14) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(0,0,0,.14) 75%);
+  background-size:40px 40px;
+  background-position:0 0, 0 20px, 20px -20px, -20px 0;
+}
+.wrap{max-width:1000px; margin:0 auto; padding:24px 16px 40px}
+header{text-align:center; margin-bottom:20px}
+h1{
+  margin:0; font-size:clamp(24px,4vw,36px); font-weight:900; color:var(--gold);
+  text-shadow:3px 3px 0 #3f2a0a;
+}
+header p{margin:8px 0 0; font-size:18px; text-shadow:2px 2px 0 #000}
+
+.panel{
+  background:var(--panel); color:#222; border:4px solid #000; padding:22px;
+  box-shadow:inset -5px -5px 0 var(--panel-d), inset 5px 5px 0 #fff;
+}
+.field{display:flex; flex-direction:column; gap:6px; margin-bottom:16px; font-weight:700; font-size:18px}
+input[type=number], select, #typed{
+  font:inherit; font-size:20px; padding:10px 12px; width:100%;
+  border:4px solid #000; background:#fff; color:#222;
+  box-shadow:inset 4px 4px 0 #555;
+}
+input[type=number]{max-width:180px}
+.check{display:flex; align-items:center; gap:10px; font-size:17px; font-weight:700; margin-bottom:16px}
+.check input{width:22px; height:22px}
+.libinfo{font-size:16px; color:#333; margin:0 0 18px}
+.tip{font-size:15px; color:#333; margin:18px 0 0; border-top:3px dashed #777; padding-top:12px}
+
+button{
+  font-family:inherit; font-weight:900; font-size:18px; color:#fff; cursor:pointer;
+  background:var(--grass); border:4px solid #000; padding:10px 18px;
+  box-shadow:inset -4px -4px 0 var(--grass-d), inset 4px 4px 0 var(--grass-l);
+  text-shadow:2px 2px 0 #333;
+}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.5; cursor:not-allowed}
+button.ghost{background:var(--stone); box-shadow:inset -4px -4px 0 var(--stone-d), inset 4px 4px 0 var(--stone-l)}
+button.small{font-size:15px; padding:6px 12px}
+
+.topbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; font-size:18px; font-weight:700; margin-bottom:12px; text-shadow:2px 2px 0 #000}
+.progressbar{height:24px; background:#222; border:4px solid #000; margin-bottom:20px}
+#bar{height:100%; width:0; background:linear-gradient(#8fd16a,#4f9a2a); transition:width .3s}
+
+.split{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+@media (max-width:780px){ .split{grid-template-columns:1fr} }
+.pane{display:flex; flex-direction:column; gap:14px; min-height:320px}
+.label{font-weight:900; font-size:14px; letter-spacing:2px; color:#444}
+.target{
+  flex:1; display:flex; align-items:center; justify-content:center; text-align:center;
+  font-size:clamp(28px,4.5vw,46px); font-weight:900; line-height:1.3; color:#1a1a1a;
+  padding:16px; background:#e9e9e9; border:4px solid #555; word-break:break-word;
+}
+.target.done{color:var(--ok); background:#d8f5dc}
+.cat{font-size:15px; color:#444; font-weight:700}
+.charview{
+  font-size:26px; min-height:52px; padding:8px 12px; letter-spacing:2px;
+  white-space:pre-wrap; word-break:break-all; background:#111; color:#fff; border:4px solid #000;
+}
+.c-ok{color:#5cff6a} .c-bad{color:#ff6b6b; text-decoration:underline} .c-todo{color:#777}
+.feedback{min-height:30px; font-weight:700; font-size:18px}
+.feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+.btns{display:flex; gap:12px; flex-wrap:wrap}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)}}
+
+.result-box{text-align:center}
+.result-box h2{margin:0 0 8px; font-size:32px; color:#222}
+.stars{font-size:40px; margin-bottom:16px}
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px}
+@media (max-width:560px){ .stats{grid-template-columns:1fr} }
+.stat{background:#e9e9e9; border:4px solid #555; padding:14px; font-size:16px; font-weight:700}
+.stat span{display:block; font-size:30px; font-weight:900; color:#1a1a1a; margin-bottom:4px}
+.review{text-align:left; background:#e9e9e9; border:4px solid #555; padding:12px 18px; margin-bottom:18px}
+.review ul{margin:6px 0 0; padding-left:20px; font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>⛏ Luyện Gõ Chữ Minecraft ⛏</h1>
+    <p>Nhìn chữ bên trái, gõ lại bên phải nhé!</p>
+  </header>
+
+  <!-- MÀN HÌNH CÀI ĐẶT -->
+  <section id="setup" class="panel">
+    <div class="field">
+      <label for="count">Số chữ cần gõ lần này:</label>
+      <input type="number" id="count" min="1" value="10">
+    </div>
+    <div class="field">
+      <label for="category">Chủ đề:</label>
+      <select id="category"></select>
+    </div>
+    <label class="check">
+      <input type="checkbox" id="caseSens">
+      Phân biệt chữ hoa/thường (ví dụ: "kim" khác "Kim")
+    </label>
+    <p class="libinfo" id="libInfo"></p>
+    <button id="startBtn">▶ Bắt đầu</button>
+    <p class="tip">
+      Mẹo: Hãy bật bộ gõ tiếng Việt (Unikey hoặc EVKey, kiểu gõ Telex hoặc VNI) trước khi chơi để gõ được dấu.
+      Gõ xong nhấn <b>Enter</b> để kiểm tra.
+    </p>
+  </section>
+
+  <!-- MÀN HÌNH LUYỆN GÕ -->
+  <section id="game" hidden>
+    <div class="topbar">
+      <span id="progress">Chữ 1 / 10</span>
+      <span>✔ Đúng: <b id="okCount">0</b></span>
+      <span>❌ Lần sai: <b id="wrongCount">0</b></span>
+      <span>⏱ <span id="timer">00:00</span></span>
+      <button id="quitBtn" class="ghost small">Thoát</button>
+    </div>
+    <div class="progressbar"><div id="bar"></div></div>
+
+    <div class="split">
+      <div class="panel pane">
+        <div class="label">CHỮ MẪU</div>
+        <div id="target" class="target"></div>
+        <div class="cat" id="catName"></div>
+        <div><button id="speakBtn" class="small">🔊 Nghe</button></div>
+      </div>
+
+      <div class="panel pane">
+        <div class="label">GÕ LẠI Ở ĐÂY</div>
+        <input id="typed" type="text" autocomplete="off" spellcheck="false" placeholder="Gõ chữ mẫu rồi nhấn Enter">
+        <div id="charView" class="charview"></div>
+        <div id="feedback" class="feedback"></div>
+        <div class="btns">
+          <button id="checkBtn">✔ Kiểm tra (Enter)</button>
+          <button id="skipBtn" class="ghost">Bỏ qua</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <section id="result" hidden></section>
+</div>
+
+<script>
+/* ==========================================================
+   THƯ VIỆN CHỮ — muốn thêm/bớt chữ, sửa trực tiếp ở đây.
+   Mỗi chữ là một chuỗi trong dấu nháy, cách nhau bằng dấu phẩy.
+   ========================================================== */
+const LIBRARY = {
+  "Tài nguyên": [
+    "Kim cương", "Ngọc lục bảo", "Quặng sắt", "Quặng vàng", "Quặng than", "Quặng đồng",
+    "Bụi đỏ", "Thạch anh", "Than củi", "Gỗ sồi", "Gỗ bạch dương", "Cây tre", "Mía",
+    "Đá cuội", "Đất sét", "Cát", "Tuyết", "Dưa hấu", "Bí ngô", "Lúa mì", "Cà rốt",
+    "Khoai tây", "Hạt giống", "Đá hắc diện"
+  ],
+  "Quái vật & sinh vật": [
+    "Thây ma", "Quái Creeper", "Bộ xương", "Nhện hang", "Phù thủy", "Hồn lửa", "Ma khóc",
+    "Rồng Ender", "Người Ender", "Con heo", "Con cừu", "Con bò", "Con gà", "Con ngựa",
+    "Con sói", "Con mèo", "Con thỏ", "Con cáo", "Con vẹt", "Con ong", "Con mực", "Con gấu trúc"
+  ],
+  "Đồ dùng & vũ khí": [
+    "Cuốc sắt", "Cuốc kim cương", "Rìu gỗ", "Kiếm kim cương", "Cung tên", "Mũi tên",
+    "Khiên gỗ", "Giáp da", "Mũ sắt", "Bình thuốc", "Thuốc hồi máu", "Bàn chế tạo",
+    "Lò nung", "Rương gỗ", "Rương kho báu", "Đuốc", "Bản đồ", "La bàn", "Đồng hồ",
+    "Sách phù phép", "Bàn phù phép", "Thuốc nổ", "Bánh mì", "Táo vàng", "Cánh lượn", "Xe goòng"
+  ],
+  "Địa điểm": [
+    "Hầm mỏ", "Hang động", "Rừng rậm", "Đồng cỏ", "Sa mạc", "Biển sâu", "Rạn san hô",
+    "Đầm lầy", "Làng dân", "Pháo đài", "Lâu đài", "Đền tàn tích", "Địa ngục đỏ", "Cõi End",
+    "Vùng tuyết", "Đỉnh núi", "Thành cổ", "Đường hầm", "Đại dương", "Hồ dung nham",
+    "Thác nước", "Bãi biển"
+  ],
+  "Câu ngắn": [
+    "Đào một khối đất.",
+    "Tôi đã tìm thấy kim cương!",
+    "Hôm nay trời mưa ở rừng rậm.",
+    "Hãy xây nhà bằng gỗ sồi.",
+    "Đêm đến, thây ma xuất hiện.",
+    "Chế tạo giáp sắt trước khi xuống hầm mỏ.",
+    "Rồng Ender đã bị đánh bại!",
+    "Đặt đuốc để xua đuổi quái vật.",
+    "Thu hoạch lúa mì khi đã chín.",
+    "Đừng quên mang theo bánh mì.",
+    "Cẩn thận, dung nham rất nóng!",
+    "Khám phá lâu đài bí ẩn trong rừng.",
+    "Con ngựa chạy rất nhanh trên đồng cỏ."
+  ]
+};
+
+/* ---------- Tiện ích ---------- */
+const $ = id => document.getElementById(id);
+const categoryOf = {};
+for (const [cat, list] of Object.entries(LIBRARY)) list.forEach(w => categoryOf[w] = cat);
+
+function esc(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// Chuẩn hóa Unicode (để dấu tiếng Việt so sánh đúng) và gọn khoảng trắng
+function norm(s){ return s.normalize('NFC').replace(/\s+/g, ' ').trim(); }
+function eqChar(a, b){
+  return $('caseSens').checked ? a === b : a.toLocaleLowerCase('vi') === b.toLocaleLowerCase('vi');
+}
+function same(a, b){
+  return $('caseSens').checked ? a === b : a.toLocaleLowerCase('vi') === b.toLocaleLowerCase('vi');
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function fmt(sec){
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function currentPool(){
+  const c = $('category').value;
+  const all = c === 'all' ? Object.values(LIBRARY).flat() : LIBRARY[c];
+  return [...new Set(all)];
+}
+
+/* ---------- Trạng thái ---------- */
+let words = [], idx = 0, attempts = 0;
+let okFirst = 0, okLater = 0, wrongTotal = 0;
+let results = [], locked = false;
+let startTime = 0, timerId = null, pendingId = null;
+
+/* ---------- Màn hình cài đặt ---------- */
+function refreshSetup(){
+  const p = currentPool();
+  $('count').max = p.length;
+  $('libInfo').textContent =
+    `Thư viện có ${p.length} chữ/câu. Nhập số lượng muốn gõ (tối đa ${p.length}).`;
+}
+function showSetup(){
+  clearInterval(timerId); clearTimeout(pendingId);
+  $('game').hidden = true; $('result').hidden = true; $('setup').hidden = false;
+  refreshSetup();
+}
+
+/* ---------- Bắt đầu lượt chơi ---------- */
+function startGame(){
+  const pool = currentPool();
+  let n = parseInt($('count').value, 10);
+  if (!Number.isFinite(n) || n < 1){
+    alert('Hãy nhập số lớn hơn 0.');
+    return;
+  }
+  let note = '';
+  if (n > pool.length){
+    note = `Chủ đề này chỉ có ${pool.length} chữ, nên lượt này lấy ${pool.length} chữ.`;
+    n = pool.length;
+  }
+  words = shuffle(pool).slice(0, n);
+  idx = 0; okFirst = 0; okLater = 0; wrongTotal = 0; results = []; locked = false;
+
+  $('setup').hidden = true; $('result').hidden = true; $('game').hidden = false;
+  $('okCount').textContent = 0; $('wrongCount').textContent = 0;
+
+  startTime = Date.now();
+  clearInterval(timerId);
+  timerId = setInterval(updateTimer, 1000);
+  updateTimer();
+
+  renderWord();
+  if (note) setFeedback(note, 'bad');
+}
+function updateTimer(){
+  $('timer').textContent = fmt(Math.floor((Date.now() - startTime) / 1000));
+}
+
+/* ---------- Hiển thị một chữ ---------- */
+function setFeedback(text, cls){
+  const f = $('feedback');
+  f.textContent = text;
+  f.className = 'feedback' + (cls ? ' ' + cls : '');
+}
+function renderWord(){
+  const w = words[idx];
+  $('target').textContent = w;
+  $('target').classList.remove('done');
+  $('catName').textContent = 'Chủ đề: ' + categoryOf[w];
+  $('progress').textContent = `Chữ ${idx + 1} / ${words.length}`;
+  $('bar').style.width = (idx / words.length * 100) + '%';
+
+  const input = $('typed');
+  input.value = '';
+  input.disabled = false;
+  input.classList.remove('shake');
+  $('checkBtn').disabled = false;
+  $('skipBtn').disabled = false;
+  $('speakBtn').hidden = !('speechSynthesis' in window);
+  attempts = 0; locked = false;
+
+  setFeedback('');
+  updateCharView();
+  input.focus();
+}
+
+/* ---------- So sánh từng ký tự ---------- */
+function updateCharView(){
+  const target = words[idx];
+  const typed = norm($('typed').value);
+  const view = $('charView');
+  view.textContent = '';
+  const len = Math.max(target.length, typed.length);
+
+  for (let i = 0; i < len; i++){
+    const span = document.createElement('span');
+    if (i < typed.length){
+      const ok = i < target.length && eqChar(typed[i], target[i]);
+      span.className = ok ? 'c-ok' : 'c-bad';
+      span.textContent = typed[i];
+    } else {
+      span.className = 'c-todo';
+      span.textContent = target[i];
+    }
+    view.appendChild(span);
+  }
+}
+
+/* ---------- Kiểm tra đúng/sai ---------- */
+function check(){
+  if (locked) return;
+  const typed = norm($('typed').value);
+  const target = words[idx];
+
+  if (!typed){
+    setFeedback('Hãy gõ chữ mẫu trước nhé!', 'bad');
+    return;
+  }
+
+  attempts++;
+  if (same(typed, target)){
+    locked = true;
+    $('typed').disabled = true;
+    $('checkBtn').disabled = true;
+    $('skipBtn').disabled = true;
+    $('target').classList.add('done');
+
+    if (attempts === 1){ okFirst++; results.push({ w: target, status: 'first' }); }
+    else { okLater++; results.push({ w: target, status: 'later' }); }
+    $('okCount').textContent = okFirst + okLater;
+
+    setFeedback(attempts === 1 ? '🎉 Đúng rồi! Giỏi quá!' : '👍 Đúng rồi! Bạn đã sửa được.', 'ok');
+    pendingId = setTimeout(nextWord, 1000);
+  } else {
+    wrongTotal++;
+    $('wrongCount').textContent = wrongTotal;
+    const input = $('typed');
+    input.classList.remove('shake');
+    void input.offsetWidth; // khởi động lại hiệu ứng rung
+    input.classList.add('shake');
+    setFeedback('❌ Chưa đúng, thử lại nhé!', 'bad');
+  }
+}
+
+/* ---------- Bỏ qua ---------- */
+function skip(){
+  if (locked) return;
+  locked = true;
+  $('typed').disabled = true;
+  $('checkBtn').disabled = true;
+  $('skipBtn').disabled = true;
+  results.push({ w: words[idx], status: 'skip' });
+  setFeedback('Đáp án đúng là: ' + words[idx], 'bad');
+  pendingId = setTimeout(nextWord, 2500);
+}
+
+function nextWord(){
+  idx++;
+  if (idx >= words.length) finish();
+  else renderWord();
+}
+
+/* ---------- Kết quả ---------- */
+function finish(){
+  clearInterval(timerId);
+  const total = words.length;
+  const pct = Math.round(okFirst / total * 100);
+  const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
+  const skipped = results.filter(r => r.status === 'skip').map(r => r.w);
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+
+  $('game').hidden = true;
+  const box = $('result');
+  box.hidden = false;
+  box.innerHTML = `
+    <div class="panel result-box">
+      <h2>🏆 Hoàn thành!</h2>
+      <div class="stars">${'⭐'.repeat(stars)}</div>
+      <div class="stats">
+        <div class="stat"><span>${okFirst}/${total}</span>Đúng ngay lần đầu (${pct}%)</div>
+        <div class="stat"><span>${okLater}</span>Đúng sau khi sửa</div>
+        <div class="stat"><span>${skipped.length}</span>Bỏ qua</div>
+        <div class="stat"><span>${fmt(elapsed)}</span>Thời gian</div>
+      </div>
+      ${skipped.length
+        ? `<div class="review"><b>Chữ cần ôn lại:</b><ul>${skipped.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`
+        : `<p style="font-size:18px;font-weight:700">Không bỏ qua chữ nào. Tuyệt vời!</p>`}
+      <button id="againBtn">⛏ Làm bộ mới</button>
+    </div>`;
+  $('againBtn').onclick = showSetup;
+}
+
+/* ---------- Đọc to ---------- */
+function speak(){
+  if (!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(words[idx]);
+  u.lang = 'vi-VN';
+  u.rate = 0.85;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Khởi tạo ---------- */
+function init(){
+  const sel = $('category');
+  sel.add(new Option('Tất cả chủ đề', 'all'));
+  Object.keys(LIBRARY).forEach(k => sel.add(new Option(k, k)));
+  sel.addEventListener('change', refreshSetup);
+
+  $('startBtn').addEventListener('click', startGame);
+  $('count').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
+
+  const input = $('typed');
+  input.addEventListener('input', () => { if (!locked) updateCharView(); });
+  input.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return; // đang gõ dấu, chưa xong thì bỏ qua
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      check();
+    }
+  });
+
+  $('checkBtn').addEventListener('click', check);
+  $('skipBtn').addEventListener('click', skip);
+  $('speakBtn').addEventListener('click', speak);
+  $('quitBtn').addEventListener('click', showSetup);
+
+  showSetup();
+}
+init();
+</script>
+</body>
+</html>
