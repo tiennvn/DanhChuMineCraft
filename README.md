@@ -9,3 +9,11 @@ Trang web luyện gõ tiếng Việt có dấu, với chữ lấy từ chủ đ�
 
 ## Tùy chỉnh thư viện chữ
 Sửa danh sách `LIBRARY` trong `index.html`.
+
+## Icon
+Ảnh trong thư mục `icons/` lấy từ [Minecraft Wiki](https://minecraft.wiki). Ảnh thuộc bản quyền Mojang Studios và được dùng theo [Minecraft Usage Guidelines](https://www.minecraft.net/usage-guidelines).
+Khi thêm chữ mới, thêm một dòng vào bảng `ICONS` trong `index.html`. Chữ không có icon riêng sẽ dùng icon của chủ đề.
+
+## Lưu ý
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+Đây là trang miễn phí, phi thương mại do người hâm mộ tự làm.

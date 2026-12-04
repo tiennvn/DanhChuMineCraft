@@ -76,6 +76,13 @@ button.small{font-size:15px; padding:6px 12px}
   padding:16px; background:#e9e9e9; border:4px solid #555; word-break:break-word;
 }
 .target.done{color:var(--ok); background:#d8f5dc}
+.target{flex-direction:column; gap:10px}
+.target-icon{width:96px; height:96px; object-fit:contain; filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35))}
+.mini-icon{width:32px; height:32px; object-fit:contain; vertical-align:middle; margin-right:6px}
+img.pixel{image-rendering:pixelated}
+footer.disclaimer{margin-top:28px; text-align:center; font-size:13px; line-height:1.6; color:#e8dcc8; text-shadow:1px 1px 0 #000}
+footer.disclaimer b{color:#fff}
+footer.disclaimer a{color:var(--gold)}
 .cat{font-size:15px; color:#444; font-weight:700}
 .charview{
   font-size:26px; min-height:52px; padding:8px 12px; letter-spacing:2px;
@@ -97,6 +104,45 @@ button.small{font-size:15px; padding:6px 12px}
 .stat span{display:block; font-size:30px; font-weight:900; color:#1a1a1a; margin-bottom:4px}
 .review{text-align:left; background:#e9e9e9; border:4px solid #555; padding:12px 18px; margin-bottom:18px}
 .review ul{margin:6px 0 0; padding-left:20px; font-size:18px}
+
+/* Cài đặt cho bố mẹ */
+.parent{background:#e9e9e9; border:4px solid #555; padding:12px 16px 2px; margin-bottom:18px}
+.parent h3{margin:0 0 10px; font-size:18px}
+.radios{display:flex; gap:18px; flex-wrap:wrap; font-size:17px; font-weight:700; margin-bottom:14px}
+.radios label{display:flex; align-items:center; gap:6px; cursor:pointer}
+.radios input{width:20px; height:20px}
+
+/* Hướng dẫn gõ dấu */
+details.guide{background:#e9e9e9; border:4px solid #555; padding:10px 14px; margin-top:16px; color:#222}
+details.guide summary{font-weight:900; font-size:17px; cursor:pointer}
+.guide-tables{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px}
+@media (max-width:560px){ .guide-tables{grid-template-columns:1fr} }
+.guide table{border-collapse:collapse; width:100%; font-size:17px; background:#fff}
+.guide th, .guide td{border:2px solid #777; padding:5px 8px; text-align:center}
+.guide th{background:#cfcfcf}
+.guide .ex{font-size:15px; margin:10px 0 2px}
+kbd{
+  display:inline-block; min-width:1.4em; padding:1px 6px; font-family:Consolas, monospace; font-weight:700;
+  background:#333; color:var(--gold); border:2px solid #000; border-radius:3px;
+}
+.hint{background:#fff8d6; border:4px solid #b28a00; padding:10px 12px; color:#222}
+.hint .keys{font-family:Consolas, monospace; font-size:26px; font-weight:700; letter-spacing:1px; word-break:break-word}
+.hint .keys .k{background:#333; color:var(--gold); padding:0 3px; border-radius:3px}
+.hint .legend{font-size:15px; margin-top:6px; line-height:1.7}
+.hint-title{font-size:13px; font-weight:900; letter-spacing:1px; color:#6b5300}
+
+/* Bảng xem lại kết quả */
+.review-table{width:100%; border-collapse:collapse; background:#fff; font-size:17px; margin-top:8px}
+.review-table th, .review-table td{border:2px solid #777; padding:6px 8px; text-align:left; vertical-align:top}
+.review-table th{background:#cfcfcf}
+.review-table tr.r-first td:last-child{color:var(--ok); font-weight:900}
+.review-table tr.r-later td:last-child{color:#9a6a00; font-weight:900}
+.review-table tr.r-skip td:last-child{color:var(--bad); font-weight:900}
+.wrongs{margin:0; padding-left:18px}
+.wrongs li{font-family:Consolas, monospace; font-size:17px}
+.d-ok{color:var(--ok)} .d-bad{color:var(--bad); background:#ffd6d6; text-decoration:underline} .d-miss{color:#999; background:#eee}
+.filter{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0}
+.filter button.on{background:var(--gold); color:#222; text-shadow:none; box-shadow:inset -4px -4px 0 #b28a00, inset 4px 4px 0 #fff3a6}
 </style>
 </head>
 <body>
@@ -116,16 +162,36 @@ button.small{font-size:15px; padding:6px 12px}
       <label for="category">Chủ đề:</label>
       <select id="category"></select>
     </div>
-    <label class="check">
-      <input type="checkbox" id="caseSens">
-      Phân biệt chữ hoa/thường (ví dụ: "kim" khác "Kim")
-    </label>
+    <div class="parent">
+      <h3>👨‍👩‍👧 Cài đặt cho bố mẹ</h3>
+      <div class="radios">
+        <span>Kiểu gõ dấu của bé:</span>
+        <label><input type="radio" name="typeMode" value="telex" checked> Telex (s, f, r, x, j)</label>
+        <label><input type="radio" name="typeMode" value="vni"> VNI (số 1–9)</label>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="showHint">
+        Luôn hiện gợi ý cách gõ dấu dưới chữ mẫu
+      </label>
+      <label class="check">
+        <input type="checkbox" id="allowSkip">
+        Cho phép bé bấm "Bỏ qua" chữ khó (bỏ chọn = bé phải gõ đúng hết mới qua chữ tiếp)
+      </label>
+      <label class="check">
+        <input type="checkbox" id="caseSens">
+        Phân biệt chữ hoa/thường (ví dụ: "kim" khác "Kim")
+      </label>
+    </div>
     <p class="libinfo" id="libInfo"></p>
     <button id="startBtn">▶ Bắt đầu</button>
     <p class="tip">
-      Mẹo: Hãy bật bộ gõ tiếng Việt (Unikey hoặc EVKey, kiểu gõ Telex hoặc VNI) trước khi chơi để gõ được dấu.
+      Mẹo: Hãy bật bộ gõ tiếng Việt (Unikey hoặc EVKey) và chọn đúng kiểu gõ ở trên trước khi chơi.
       Gõ xong nhấn <b>Enter</b> để kiểm tra.
     </p>
+    <details class="guide" open>
+      <summary>📖 Hướng dẫn gõ dấu</summary>
+      <div class="guideBody"></div>
+    </details>
   </section>
 
   <!-- MÀN HÌNH LUYỆN GÕ -->
@@ -142,9 +208,24 @@ button.small{font-size:15px; padding:6px 12px}
     <div class="split">
       <div class="panel pane">
         <div class="label">CHỮ MẪU</div>
-        <div id="target" class="target"></div>
+        <div class="target" id="targetBox">
+          <img id="targetIcon" class="target-icon" alt="" hidden>
+          <div id="target"></div>
+        </div>
         <div class="cat" id="catName"></div>
-        <div><button id="speakBtn" class="small">🔊 Nghe</button></div>
+        <div id="hint" class="hint" hidden>
+          <div class="hint-title">💡 CÁCH GÕ (<span id="hintMode">TELEX</span>) — gõ lần lượt các phím:</div>
+          <div id="hintKeys" class="keys"></div>
+          <div id="hintLegend" class="legend"></div>
+        </div>
+        <div class="btns">
+          <button id="hintBtn" class="small ghost">💡 Cách gõ dấu</button>
+          <button id="speakBtn" class="small" hidden>🔊 Nghe</button>
+        </div>
+        <details class="guide" open>
+          <summary>📖 Bảng gõ dấu</summary>
+          <div class="guideBody"></div>
+        </details>
       </div>
 
       <div class="panel pane">
@@ -162,6 +243,14 @@ button.small{font-size:15px; padding:6px 12px}
 
   <!-- MÀN HÌNH KẾT QUẢ -->
   <section id="result" hidden></section>
+
+  <footer class="disclaimer">
+    <b>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</b><br>
+    Đây là trang luyện gõ chữ miễn phí do người hâm mộ tự làm cho trẻ em, không bán và không dùng cho mục đích thương mại.<br>
+    Minecraft là thương hiệu của Mojang Studios. Hình icon © Mojang Studios, lấy từ
+    <a href="https://minecraft.wiki" target="_blank" rel="noopener">Minecraft Wiki</a>, sử dụng theo
+    <a href="https://www.minecraft.net/usage-guidelines" target="_blank" rel="noopener">Minecraft Usage Guidelines</a>.
+  </footer>
 </div>
 
 <script>
@@ -210,6 +299,44 @@ const LIBRARY = {
   ]
 };
 
+/* ==========================================================
+   ICON cho từng chữ — ảnh nằm trong thư mục icons/.
+   Ảnh © Mojang Studios, lấy từ Minecraft Wiki (minecraft.wiki),
+   dùng theo Minecraft Usage Guidelines (phi thương mại).
+   Thêm chữ mới: thêm một dòng "Chữ": "ten_file.png".
+   Từ khóa viết thường (vd "đất") dùng để chọn icon cho câu ngắn.
+   "@Chủ đề" là icon mặc định khi chữ không có icon riêng.
+   ========================================================== */
+const ICONS = {
+  "Kim cương": "diamond.png", "Ngọc lục bảo": "emerald.png", "Quặng sắt": "iron_ore.png", "Quặng vàng": "gold_ore.png",
+  "Quặng than": "coal_ore.png", "Quặng đồng": "copper_ore.png", "Bụi đỏ": "redstone_dust.png", "Thạch anh": "nether_quartz.png",
+  "Than củi": "charcoal.png", "Gỗ sồi": "oak_log.png", "Gỗ bạch dương": "birch_log.png", "Cây tre": "bamboo.png",
+  "Mía": "sugar_cane.png", "Đá cuội": "cobblestone.png", "Đất sét": "clay.png", "Cát": "sand.png",
+  "Tuyết": "snow_block.png", "Dưa hấu": "melon.png", "Bí ngô": "pumpkin.png", "Lúa mì": "wheat.png",
+  "Cà rốt": "carrot.png", "Khoai tây": "potato.png", "Hạt giống": "wheat_seeds.png", "Đá hắc diện": "obsidian.png",
+  "Thây ma": "zombie.png", "Quái Creeper": "creeper.png", "Bộ xương": "skeleton.png", "Nhện hang": "cave_spider.png",
+  "Phù thủy": "witch.png", "Hồn lửa": "blaze.png", "Ma khóc": "ghast.png", "Rồng Ender": "ender_dragon.png",
+  "Người Ender": "enderman.png", "Con heo": "pig.png", "Con cừu": "sheep.png", "Con bò": "cow.png",
+  "Con gà": "chicken.png", "Con ngựa": "horse.png", "Con sói": "wolf.png", "Con mèo": "cat.png",
+  "Con thỏ": "rabbit.png", "Con cáo": "fox.png", "Con vẹt": "parrot.png", "Con ong": "bee.png",
+  "Con mực": "squid.png", "Con gấu trúc": "panda.png", "Cuốc sắt": "iron_pickaxe.png", "Cuốc kim cương": "diamond_pickaxe.png",
+  "Rìu gỗ": "wooden_axe.png", "Kiếm kim cương": "diamond_sword.png", "Cung tên": "bow.png", "Mũi tên": "arrow.png",
+  "Khiên gỗ": "shield.png", "Giáp da": "leather_tunic.png", "Mũ sắt": "iron_helmet.png", "Bình thuốc": "water_bottle.png",
+  "Thuốc hồi máu": "potion_of_healing.png", "Bàn chế tạo": "crafting_table.png", "Lò nung": "furnace.png", "Rương gỗ": "chest.png",
+  "Rương kho báu": "ender_chest.png", "Đuốc": "torch.png", "Bản đồ": "map.png", "La bàn": "compass.png",
+  "Đồng hồ": "clock.png", "Sách phù phép": "enchanted_book.png", "Bàn phù phép": "enchanting_table.png", "Thuốc nổ": "tnt.png",
+  "Bánh mì": "bread.png", "Táo vàng": "golden_apple.png", "Cánh lượn": "elytra.png", "Xe goòng": "minecart.png",
+  "Hầm mỏ": "mineshaft.png", "Hang động": "cave.png", "Rừng rậm": "jungle.png", "Đồng cỏ": "plains.png",
+  "Sa mạc": "desert.png", "Biển sâu": "deep_ocean.png", "Rạn san hô": "coral_reef.png", "Đầm lầy": "swamp.png",
+  "Làng dân": "village.png", "Pháo đài": "stronghold.png", "Lâu đài": "woodland_mansion.png", "Đền tàn tích": "jungle_pyramid.png",
+  "Địa ngục đỏ": "the_nether.png", "Cõi End": "the_end.png", "Vùng tuyết": "snowy_plains.png", "Đỉnh núi": "jagged_peaks.png",
+  "Thành cổ": "ancient_city.png", "Đường hầm": "rail.png", "Đại dương": "ocean.png", "Hồ dung nham": "lava.png",
+  "Thác nước": "water.png", "Bãi biển": "beach.png", "đất": "dirt.png", "giáp sắt": "iron_chestplate.png",
+  "dung nham": "lava_bucket.png", "nhà": "oak_planks.png", "quái vật": "zombie.png", "mưa": "water_bucket.png",
+  "@Tài nguyên": "diamond.png", "@Quái vật & sinh vật": "creeper.png", "@Đồ dùng & vũ khí": "crafting_table.png", "@Địa điểm": "grass_block.png",
+  "@Câu ngắn": "book_and_quill.png"
+};
+
 /* ---------- Tiện ích ---------- */
 const $ = id => document.getElementById(id);
 const categoryOf = {};
@@ -221,10 +348,10 @@ function esc(s){
 // Chuẩn hóa Unicode (để dấu tiếng Việt so sánh đúng) và gọn khoảng trắng
 function norm(s){ return s.normalize('NFC').replace(/\s+/g, ' ').trim(); }
 function eqChar(a, b){
-  return $('caseSens').checked ? a === b : a.toLocaleLowerCase('vi') === b.toLocaleLowerCase('vi');
+  return settings.caseSens ? a === b : a.toLocaleLowerCase('vi') === b.toLocaleLowerCase('vi');
 }
 function same(a, b){
-  return $('caseSens').checked ? a === b : a.toLocaleLowerCase('vi') === b.toLocaleLowerCase('vi');
+  return settings.caseSens ? a === b : a.toLocaleLowerCase('vi') === b.toLocaleLowerCase('vi');
 }
 function shuffle(arr){
   const a = arr.slice();
@@ -238,16 +365,130 @@ function fmt(sec){
   const m = Math.floor(sec / 60), s = sec % 60;
   return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
 }
+// Tìm icon: đúng chữ → từ khóa dài nhất có trong câu → icon của chủ đề
+function iconFor(w){
+  if (ICONS[w]) return ICONS[w];
+  const low = w.toLocaleLowerCase('vi');
+  let best = null;
+  for (const k of Object.keys(ICONS)){
+    if (k[0] !== '@' && low.includes(k.toLocaleLowerCase('vi')) && (!best || k.length > best.length)) best = k;
+  }
+  return best ? ICONS[best] : ICONS['@' + categoryOf[w]] || null;
+}
+// Ảnh pixel nhỏ (16–32px) thì phóng to kiểu "khối vuông" cho nét
+function pixelate(img){
+  img.classList.toggle('pixel', img.naturalWidth > 0 && img.naturalWidth <= 32);
+}
+function iconTag(w, cls){
+  const f = iconFor(w);
+  return f ? `<img class="${cls}" src="icons/${f}" alt="" onload="pixelate(this)" onerror="this.remove()">` : '';
+}
 function currentPool(){
   const c = $('category').value;
   const all = c === 'all' ? Object.values(LIBRARY).flat() : LIBRARY[c];
   return [...new Set(all)];
 }
 
+/* ---------- Cách gõ dấu (Telex / VNI) ---------- */
+// [Telex, VNI]
+const TONES = {
+  '́': { name: 'sắc',   keys: ['s', '1'], sample: 'á' },
+  '̀': { name: 'huyền', keys: ['f', '2'], sample: 'à' },
+  '̉': { name: 'hỏi',   keys: ['r', '3'], sample: 'ả' },
+  '̃': { name: 'ngã',   keys: ['x', '4'], sample: 'ã' },
+  '̣': { name: 'nặng',  keys: ['j', '5'], sample: 'ạ' }
+};
+const LETTERS = {
+  'ă': ['aw', 'a8'], 'â': ['aa', 'a6'], 'đ': ['dd', 'd9'], 'ê': ['ee', 'e6'],
+  'ô': ['oo', 'o6'], 'ơ': ['ow', 'o7'], 'ư': ['uw', 'u7']
+};
+const TONE_RE = /[̣̀́̃̉]/g;
+
+// Trả về danh sách phím cần gõ: {t: chữ, k: true nếu là phím "đặc biệt" để tạo dấu, note: giải thích}
+function keysFor(text, mode){
+  const m = mode === 'vni' ? 1 : 0;
+  const out = [];
+  for (const part of text.normalize('NFC').split(/(\p{L}+)/u)){
+    if (!part) continue;
+    if (!/\p{L}/u.test(part)){ out.push({ t: part }); continue; }
+    let tone = null;
+    const base = part.normalize('NFD').replace(TONE_RE, c => { tone = c; return ''; }).normalize('NFC');
+    for (const ch of base){
+      const low = ch.toLocaleLowerCase('vi');
+      const seq = LETTERS[low] && LETTERS[low][m];
+      if (seq){
+        out.push({ t: ch === low ? seq[0] : seq[0].toUpperCase() });
+        out.push({ t: seq.slice(1), k: true, note: `${seq} → ${low}` });
+      } else out.push({ t: ch });
+    }
+    if (tone){
+      const tn = TONES[tone];
+      out.push({ t: tn.keys[m], k: true, note: `${tn.keys[m]} → dấu ${tn.name} (${tn.sample})` });
+    }
+  }
+  return out;
+}
+function renderHint(){
+  const w = words[idx];
+  if (!w) return;
+  const keys = keysFor(w, settings.typeMode);
+  $('hintMode').textContent = settings.typeMode === 'vni' ? 'VNI' : 'TELEX';
+  $('hintKeys').innerHTML = keys.map(k => k.k ? `<span class="k">${esc(k.t)}</span>` : esc(k.t)).join('');
+  const notes = [...new Set(keys.filter(k => k.note).map(k => k.note))];
+  $('hintLegend').innerHTML = notes.length
+    ? 'Phím vàng là phím tạo dấu: ' + notes.map(n => `<b>${esc(n)}</b>`).join(' · ')
+    : 'Chữ này không có dấu, gõ bình thường nhé!';
+}
+function guideHTML(){
+  const m = settings.typeMode === 'vni' ? 1 : 0;
+  const name = m ? 'VNI' : 'Telex';
+  const toneRows = Object.values(TONES)
+    .map(t => `<tr><td>Dấu ${t.name}</td><td>${t.sample}</td><td><kbd>${t.keys[m]}</kbd></td></tr>`).join('');
+  const letterRows = Object.entries(LETTERS)
+    .map(([ch, seq]) => `<tr><td>${ch}</td><td><kbd>${seq[m]}</kbd></td></tr>`).join('');
+  const ex = m
+    ? `<b>Ví dụ:</b> kim cương → gõ <kbd>kim cu7o7ng</kbd> · Đá cuội → gõ <kbd>D9a1 cuo6i5</kbd>`
+    : `<b>Ví dụ:</b> kim cương → gõ <kbd>kim cuwowng</kbd> · Đá cuội → gõ <kbd>Ddas cuooij</kbd>`;
+  return `
+    <p class="ex">Kiểu gõ <b>${name}</b>: gõ chữ cái trước, rồi gõ phím dấu ở <b>cuối chữ</b>.</p>
+    <div class="guide-tables">
+      <table><tr><th>Dấu</th><th>Ví dụ</th><th>Phím</th></tr>${toneRows}</table>
+      <table><tr><th>Chữ</th><th>Phím</th></tr>${letterRows}</table>
+    </div>
+    <p class="ex">${ex}</p>
+    <p class="ex">Gõ nhầm dấu? Gõ <kbd>${m ? '0' : 'z'}</kbd> để xóa dấu, hoặc bấm Backspace.</p>`;
+}
+function renderGuides(){
+  const html = guideHTML();
+  document.querySelectorAll('.guideBody').forEach(el => el.innerHTML = html);
+}
+
+/* ---------- Cài đặt (lưu lại cho lần sau) ---------- */
+const SETTINGS_KEY = 'mc-typing-settings-v2';
+const settings = { typeMode: 'telex', showHint: false, allowSkip: false, caseSens: false, count: 10, category: 'all' };
+function loadSettings(){
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); } catch (e) {}
+  document.querySelector(`input[name=typeMode][value=${settings.typeMode === 'vni' ? 'vni' : 'telex'}]`).checked = true;
+  $('showHint').checked = !!settings.showHint;
+  $('allowSkip').checked = !!settings.allowSkip;
+  $('caseSens').checked = !!settings.caseSens;
+  $('count').value = settings.count;
+  if ([...$('category').options].some(o => o.value === settings.category)) $('category').value = settings.category;
+}
+function readSettings(){
+  settings.typeMode = document.querySelector('input[name=typeMode]:checked').value;
+  settings.showHint = $('showHint').checked;
+  settings.allowSkip = $('allowSkip').checked;
+  settings.caseSens = $('caseSens').checked;
+  settings.count = parseInt($('count').value, 10) || 10;
+  settings.category = $('category').value;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+
 /* ---------- Trạng thái ---------- */
 let words = [], idx = 0, attempts = 0;
 let okFirst = 0, okLater = 0, wrongTotal = 0;
-let results = [], locked = false;
+let results = [], wrongTries = [], locked = false;
 let startTime = 0, timerId = null, pendingId = null;
 
 /* ---------- Màn hình cài đặt ---------- */
@@ -259,12 +500,15 @@ function refreshSetup(){
 }
 function showSetup(){
   clearInterval(timerId); clearTimeout(pendingId);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('game').hidden = true; $('result').hidden = true; $('setup').hidden = false;
   refreshSetup();
 }
 
 /* ---------- Bắt đầu lượt chơi ---------- */
 function startGame(){
+  readSettings();
+  renderGuides();
   const pool = currentPool();
   let n = parseInt($('count').value, 10);
   if (!Number.isFinite(n) || n < 1){
@@ -281,6 +525,7 @@ function startGame(){
 
   $('setup').hidden = true; $('result').hidden = true; $('game').hidden = false;
   $('okCount').textContent = 0; $('wrongCount').textContent = 0;
+  $('skipBtn').hidden = !settings.allowSkip;
 
   startTime = Date.now();
   clearInterval(timerId);
@@ -300,10 +545,17 @@ function setFeedback(text, cls){
   f.textContent = text;
   f.className = 'feedback' + (cls ? ' ' + cls : '');
 }
+function setHintVisible(on){
+  $('hint').hidden = !on;
+  $('hintBtn').textContent = on ? '🙈 Ẩn cách gõ' : '💡 Cách gõ dấu';
+}
 function renderWord(){
   const w = words[idx];
   $('target').textContent = w;
-  $('target').classList.remove('done');
+  $('targetBox').classList.remove('done');
+  const icon = $('targetIcon'), f = iconFor(w);
+  icon.hidden = !f;
+  if (f){ icon.classList.remove('pixel'); icon.src = 'icons/' + f; }
   $('catName').textContent = 'Chủ đề: ' + categoryOf[w];
   $('progress').textContent = `Chữ ${idx + 1} / ${words.length}`;
   $('bar').style.width = (idx / words.length * 100) + '%';
@@ -314,9 +566,11 @@ function renderWord(){
   input.classList.remove('shake');
   $('checkBtn').disabled = false;
   $('skipBtn').disabled = false;
-  $('speakBtn').hidden = !('speechSynthesis' in window);
-  attempts = 0; locked = false;
+  updateSpeakBtn();
+  attempts = 0; wrongTries = []; locked = false;
 
+  renderHint();
+  setHintVisible(settings.showHint);
   setFeedback('');
   updateCharView();
   input.focus();
@@ -361,33 +615,40 @@ function check(){
     $('typed').disabled = true;
     $('checkBtn').disabled = true;
     $('skipBtn').disabled = true;
-    $('target').classList.add('done');
+    $('targetBox').classList.add('done');
 
-    if (attempts === 1){ okFirst++; results.push({ w: target, status: 'first' }); }
-    else { okLater++; results.push({ w: target, status: 'later' }); }
+    if (attempts === 1){ okFirst++; results.push({ w: target, status: 'first', wrong: [] }); }
+    else { okLater++; results.push({ w: target, status: 'later', wrong: wrongTries }); }
     $('okCount').textContent = okFirst + okLater;
 
     setFeedback(attempts === 1 ? '🎉 Đúng rồi! Giỏi quá!' : '👍 Đúng rồi! Bạn đã sửa được.', 'ok');
     pendingId = setTimeout(nextWord, 1000);
   } else {
     wrongTotal++;
+    wrongTries.push(typed);
     $('wrongCount').textContent = wrongTotal;
     const input = $('typed');
     input.classList.remove('shake');
     void input.offsetWidth; // khởi động lại hiệu ứng rung
     input.classList.add('shake');
-    setFeedback('❌ Chưa đúng, thử lại nhé!', 'bad');
+    // Sai từ 2 lần trở lên thì tự mở gợi ý cách gõ để bé không bị kẹt
+    if (attempts >= 2 && $('hint').hidden){
+      setHintVisible(true);
+      setFeedback('❌ Chưa đúng. Xem gợi ý cách gõ ở bên trái nhé!', 'bad');
+    } else {
+      setFeedback('❌ Chưa đúng, thử lại nhé! Chữ màu đỏ là chỗ gõ sai.', 'bad');
+    }
   }
 }
 
-/* ---------- Bỏ qua ---------- */
+/* ---------- Bỏ qua (chỉ khi bố mẹ cho phép) ---------- */
 function skip(){
-  if (locked) return;
+  if (locked || !settings.allowSkip) return;
   locked = true;
   $('typed').disabled = true;
   $('checkBtn').disabled = true;
   $('skipBtn').disabled = true;
-  results.push({ w: words[idx], status: 'skip' });
+  results.push({ w: words[idx], status: 'skip', wrong: wrongTries });
   setFeedback('Đáp án đúng là: ' + words[idx], 'bad');
   pendingId = setTimeout(nextWord, 2500);
 }
@@ -399,13 +660,45 @@ function nextWord(){
 }
 
 /* ---------- Kết quả ---------- */
+// Tô màu từng ký tự bé gõ so với chữ mẫu
+function diffHTML(typed, target){
+  let html = '';
+  const len = Math.max(typed.length, target.length);
+  for (let i = 0; i < len; i++){
+    if (i >= typed.length) html += `<span class="d-miss">${esc(target[i])}</span>`;
+    else {
+      const ok = i < target.length && eqChar(typed[i], target[i]);
+      const ch = typed[i] === ' ' ? '␣' : typed[i];
+      html += `<span class="${ok ? 'd-ok' : 'd-bad'}">${esc(ok ? typed[i] : ch)}</span>`;
+    }
+  }
+  return html;
+}
+const STATUS_TEXT = {
+  first: r => '✅ Đúng ngay',
+  later: r => `🟡 Đúng sau ${r.wrong.length} lần sai`,
+  skip:  r => '⏭ Bỏ qua'
+};
+function reviewRows(filter){
+  return results.map((r, i) => ({ r, i })).filter(({ r }) => filter === 'all' || (filter === 'wrong' ? r.status !== 'first' : r.status === filter))
+    .map(({ r, i }) => `
+      <tr class="r-${r.status}">
+        <td>${i + 1}</td>
+        <td>${iconTag(r.w, 'mini-icon')}<b>${esc(r.w)}</b><br><small>Cách gõ: ${esc(keysFor(r.w, settings.typeMode).map(k => k.t).join(''))}</small></td>
+        <td>${r.wrong.length
+          ? `<ol class="wrongs">${r.wrong.map(t => `<li>${diffHTML(t, r.w)}</li>`).join('')}</ol>`
+          : (r.status === 'first' ? '—' : '<i>(chưa gõ)</i>')}</td>
+        <td>${STATUS_TEXT[r.status](r)}</td>
+      </tr>`).join('') || `<tr><td colspan="4">Không có chữ nào ở mục này. 🎉</td></tr>`;
+}
 function finish(){
   clearInterval(timerId);
   const total = words.length;
   const pct = Math.round(okFirst / total * 100);
   const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
-  const skipped = results.filter(r => r.status === 'skip').map(r => r.w);
+  const skipped = results.filter(r => r.status === 'skip').length;
   const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const hasWrong = results.some(r => r.status !== 'first');
 
   $('game').hidden = true;
   const box = $('result');
@@ -417,22 +710,46 @@ function finish(){
       <div class="stats">
         <div class="stat"><span>${okFirst}/${total}</span>Đúng ngay lần đầu (${pct}%)</div>
         <div class="stat"><span>${okLater}</span>Đúng sau khi sửa</div>
-        <div class="stat"><span>${skipped.length}</span>Bỏ qua</div>
+        <div class="stat"><span>${wrongTotal}</span>Tổng số lần gõ sai</div>
+        ${settings.allowSkip ? `<div class="stat"><span>${skipped}</span>Bỏ qua</div>` : ''}
         <div class="stat"><span>${fmt(elapsed)}</span>Thời gian</div>
       </div>
-      ${skipped.length
-        ? `<div class="review"><b>Chữ cần ôn lại:</b><ul>${skipped.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`
-        : `<p style="font-size:18px;font-weight:700">Không bỏ qua chữ nào. Tuyệt vời!</p>`}
+      <div class="review">
+        <b>📋 Xem lại từng chữ</b> <small>(chữ <span class="d-bad">đỏ</span> = gõ sai, chữ <span class="d-miss">xám</span> = còn thiếu)</small>
+        <div class="filter">
+          <button class="small ghost ${hasWrong ? 'on' : ''}" data-f="wrong">Chữ gõ sai</button>
+          <button class="small ghost ${hasWrong ? '' : 'on'}" data-f="all">Tất cả</button>
+        </div>
+        <table class="review-table">
+          <thead><tr><th>#</th><th>Chữ mẫu</th><th>Những lần bé gõ sai</th><th>Kết quả</th></tr></thead>
+          <tbody id="reviewBody">${reviewRows(hasWrong ? 'wrong' : 'all')}</tbody>
+        </table>
+      </div>
       <button id="againBtn">⛏ Làm bộ mới</button>
     </div>`;
+  box.querySelectorAll('.filter button').forEach(b => b.onclick = () => {
+    box.querySelectorAll('.filter button').forEach(x => x.classList.toggle('on', x === b));
+    $('reviewBody').innerHTML = reviewRows(b.dataset.f);
+  });
   $('againBtn').onclick = showSetup;
 }
 
-/* ---------- Đọc to ---------- */
-function speak(){
+/* ---------- Đọc to (chỉ hiện khi máy có giọng tiếng Việt) ---------- */
+let viVoice = null;
+function pickVoice(){
   if (!('speechSynthesis' in window)) return;
+  const voices = speechSynthesis.getVoices();
+  viVoice = voices.find(v => /^vi([-_]|$)/i.test(v.lang)) || null;
+  updateSpeakBtn();
+}
+function updateSpeakBtn(){
+  $('speakBtn').hidden = !viVoice;
+}
+function speak(){
+  if (!viVoice) return;
   const u = new SpeechSynthesisUtterance(words[idx]);
-  u.lang = 'vi-VN';
+  u.voice = viVoice;
+  u.lang = viVoice.lang;
   u.rate = 0.85;
   speechSynthesis.cancel();
   speechSynthesis.speak(u);
@@ -443,7 +760,11 @@ function init(){
   const sel = $('category');
   sel.add(new Option('Tất cả chủ đề', 'all'));
   Object.keys(LIBRARY).forEach(k => sel.add(new Option(k, k)));
+  loadSettings();
   sel.addEventListener('change', refreshSetup);
+  document.querySelectorAll('input[name=typeMode]').forEach(r => r.addEventListener('change', () => { readSettings(); renderGuides(); }));
+  ['showHint', 'allowSkip', 'caseSens'].forEach(id => $(id).addEventListener('change', readSettings));
+  renderGuides();
 
   $('startBtn').addEventListener('click', startGame);
   $('count').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
@@ -460,8 +781,16 @@ function init(){
 
   $('checkBtn').addEventListener('click', check);
   $('skipBtn').addEventListener('click', skip);
+  $('hintBtn').addEventListener('click', () => { setHintVisible($('hint').hidden); $('typed').focus(); });
   $('speakBtn').addEventListener('click', speak);
   $('quitBtn').addEventListener('click', showSetup);
+  $('targetIcon').addEventListener('load', e => pixelate(e.target));
+  $('targetIcon').addEventListener('error', e => { e.target.hidden = true; });
+
+  if ('speechSynthesis' in window){
+    pickVoice();
+    speechSynthesis.addEventListener('voiceschanged', pickVoice);
+  }
 
   showSetup();
 }
